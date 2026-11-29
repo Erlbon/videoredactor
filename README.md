@@ -1,5 +1,7 @@
 # The Ʌideo Redactor (videoredactor)
 
+**Screenshots and downloads:** [erlbon.github.io/videoredactor](https://erlbon.github.io/videoredactor/)
+
 A PyQt6 desktop tool for bulk-editing the tags of MP4 and MKV files, mp3tag-style, and for getting a video
 library into MP4/MKV with ffmpeg. Part of the Redactor family; shared code comes from
 [redactor_common](https://github.com/Erlbon/redactor_common), pinned by tag in `requirements.txt`.
