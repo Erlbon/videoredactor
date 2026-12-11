@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_requirements_pin_and_pywin32():
     text = (ROOT / "requirements.txt").read_text(encoding="utf-8")
     assert 'pywin32>=306; sys_platform == "win32"' in text
-    assert "redactor_common.git@2026-11-28-01" in text  # moved on 2026-11-28 (review card 81)
+    assert "redactor_common.git@2026-12-11-01" in text  # moved on 2026-12-11 (the erlbon mark)
     assert "redactor_common.git@2026-11-27-06" not in text
 
 

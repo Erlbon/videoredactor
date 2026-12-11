@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11#01 -- the erlbon logo in the About box
+
+- **The About box has a bottom row**: "made by erlbon" on the left and the erlbon logo in the right corner. Both open
+  https://erlbon.github.io. The logo is the new one, black on a light theme and white on a dark one.
+- The family's shared library moves to redactor_common 2026-12-11-01, which brings it.
+
 ## 2026-11-28#03 -- audio in conversions: surround keeps a surround bit rate, wavpack/TTA/MP1 are copied
 
 - **A surround audio track that has to become AAC now gets a surround bit rate**: the AAC setting is the stereo rate, and a 5.1 track gets it per pair of channels (160k becomes 480k, at most 640k). Mono and stereo tracks are unchanged. This holds for the H.264 mode, the HEVC fallback, the shrink's audio fallback and a single odd track.
