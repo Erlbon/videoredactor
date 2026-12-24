@@ -26,7 +26,7 @@ from redactor_common.gui.owned_dialog import OwnedDialog
 
 def originals_sentence(safety: SafetySettings) -> str:
     """Where the original goes when it is not kept, in one line (the Preferences > Conversion policy)."""
-    if safety.delete_after_conversion:
+    if safety.deletes_originals:
         return DELETED_FOR_GOOD_TEXT
     if safety.originals == "recycle" and not safety.quarantine_root:
         return "The original goes to the Recycle Bin after a verified conversion."

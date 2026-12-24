@@ -11,6 +11,7 @@ that leaves files ready for a media server). It owns the hard rules:
    normal behaviour) and the TSV undo log is only kept when a log is given. The ONE exception is
    the setting delete_after_conversion (off by default): when the user turned
    it on, a VERIFIED conversion deletes its original instead of quarantining it.
+   The policy "keep the original" always wins over that setting.
 2. A TSV undo log, UTF-8, one line per change, written right AFTER the change
    succeeded so undoing the lines in reverse order works:
        new_path<TAB>old_path     a move or rename
@@ -99,6 +100,11 @@ class SafetySettings:
     def keep_originals(self) -> bool:
         """The policy "keep the original where it is" (only for a result with a different name)."""
         return self.originals == policy_mod.ORIGINALS_KEEP
+
+    @property
+    def deletes_originals(self) -> bool:
+        """What delete_after_conversion really does: the policy "keep the original" always wins over it."""
+        return self.delete_after_conversion and not self.keep_originals
 
 
 def _as_float(text: str, default: float) -> float:
@@ -398,10 +404,15 @@ class SafeRun:
         action.done = True
         return dest
 
+    @property
+    def deletes_originals(self) -> bool:
+        """True when this run deletes what it replaced. Any "keep" (the policy, or this run's own) always wins."""
+        return self.delete_after_conversion and not (self.keep_originals or self.keep_strict)
+
     def dispose(self, path: str, kind: str, reason: str) -> bool:
         """A file that has served its purpose (an external subtitle now inside the video): deleted when
         delete_after_conversion is on, else quarantined / Recycle Bin like any replaced file."""
-        if not self.delete_after_conversion or self.keep_strict:
+        if not self.deletes_originals:
             return self.quarantine(path, kind, reason) is not None
         busy = self.busy_reason(path)
         if busy:
@@ -485,7 +496,7 @@ class SafeRun:
         except BaseException:
             _remove_temp(temp)
             raise
-        if self.keep_originals and not same and (self.keep_strict or not self.delete_after_conversion):
+        if self.keep_originals and not same:
             # The policy "keep the original": the verified result just takes its own name; nothing is moved.
             try:
                 os.rename(temp, final)
@@ -504,7 +515,7 @@ class SafeRun:
         # keeps the original beside the result (never a delete).
         from redactor_common.core.pipeline import CommitError, commit_in_place  # noqa: PLC0415
 
-        if self.delete_after_conversion and not self.keep_strict:
+        if self.deletes_originals:
             # The user's explicit setting: the verified result replaces the original for good (not undoable).
             disposer, how = os.remove, "original deleted: delete-after-conversion is on"
         elif self.quarantine_root:

@@ -106,7 +106,7 @@ DELETE_AFTER_WARNING = (
     "⚠ Do not turn this on unless you have a backup. After each verified conversion the program then deletes the "
     "original, and each .srt file that goes into the new file. They do not go to the Recycle Bin, and you cannot get "
     "them back. This is also true for Redact, for files that Open Folder converts without a question, and for Get "
-    "Lyrics when it embeds a subtitle track."
+    "Lyrics when it embeds a subtitle track. If the Conversion page says to keep the original, nothing is deleted."
 )
 
 

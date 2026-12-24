@@ -1896,7 +1896,7 @@ def make_safe_run(
     return library_safety.SafeRun(
         library_root=library_root, quarantine_root=quarantine, log=log,
         dry_run=safety.dry_run if dry_run is None else dry_run, recent_minutes=safety.recent_minutes, trash=trash,
-        delete_after_conversion=safety.delete_after_conversion, keep_originals=safety.keep_originals,
+        delete_after_conversion=safety.deletes_originals, keep_originals=safety.keep_originals,
         tolerance_seconds=safety.duration_tolerance_seconds, tolerance_fraction=safety.duration_tolerance_fraction,
     )
 
@@ -1925,7 +1925,7 @@ def converted_original_text(safety: "library_safety.SafetySettings", keep: bool)
     if keep:
         return ("The originals stay where they are. An .srt file that goes into the new file is moved to "
                 f"{_replaced_file_place(safety)}.")
-    if safety.delete_after_conversion:
+    if safety.deletes_originals:
         return DELETED_FOR_GOOD_TEXT
     return f"After a verified conversion the original is moved to {_replaced_file_place(safety)}."
 
@@ -1942,7 +1942,7 @@ def original_fate_text(
         return text
     if safety.dry_run if dry_run is None else dry_run:
         return text + " Conversions run as a DRY RUN this time: listed, not done."
-    if safety.delete_after_conversion:
+    if safety.deletes_originals:
         return text + "\n\n" + DELETED_FOR_GOOD_TEXT
     if safety.keep_originals:
         return text + (" A converted original stays where it is. If the new file needs the same name, the original is "
@@ -1959,7 +1959,8 @@ class ConvertStep(VideoStep):
         "limits are re-encoded and scaled to 720p; external .srt files beside the video are muxed in (an MP4 "
         "becomes an MKV) and removed afterwards. Every result is verified before the swap and the original goes "
         "to the Recycle Bin or the quarantine folder. If 'Delete the original after a verified conversion' is on "
-        "in Preferences > Library safety, the original and the .srt files are deleted for good instead. Disc images "
+        "in Preferences > Library safety, the original and the .srt files are deleted for good instead, unless "
+        "Preferences > Conversion says to keep the original. Disc images "
         "are left alone. A file whose container does not match its extension (an .mp4 that is really an FLV) is converted "
         "despite its name, by a lossless remux. An MKV stays an MKV (so 'Remux MKV to MP4' is not run while this step is on). All limits "
         "are in Preferences > Conversion. Every Redact run with this step on asks 'Dry run the conversion step' "
