@@ -118,7 +118,7 @@ def test_over_names_the_limit_and_the_rules_reason():
     # 720p-or-less, 2.5 Mb/s over the 2.0 limit below 650p
     result = bb.classify(vid(width=854, height=480, bps=6_000_000, size=900 * 1048576, duration=1200.0), conv=CONV)
     assert result.band is Band.OVER
-    assert "Convert to MP4/MKV (Rules) would re-encode it" in result.tooltip and "(limit 2)" in result.tooltip
+    assert "Media > Convert (Automatic) would re-encode it" in result.tooltip and "(limit 2)" in result.tooltip
     tall = bb.classify(vid(bps=9_000_000, size=900 * 1048576, duration=800.0), conv=CONV)
     assert tall.band is Band.OVER and "scale to 720p" in tall.tooltip
 

@@ -5,13 +5,13 @@ PyQt6 Windows desktop tool for bulk-editing metadata of MP4 and MKV files, mp3ta
 ## Commands
 - Set up: `python ../redactor-build-tools/devenv/venv_sync.py .` makes this repo's own `.venv` at the redactor_common pin (never `pip install -r requirements.txt` into the shared Python: one repo's pin then breaks the others, 2026-11-04). Run: `.venv/Scripts/python main.py`
 - Test: `.venv/Scripts/python -m pytest`, as the pre-push hook does (tests in `tests/`)
-- Build: `build_exe.bat` (`videoredactor.spec`, `installer/videoredactor.iss`; needs Inno Setup 6) builds `dist/videoredactor.exe` (channel windows-exe) and `dist/videoredactor-setup.exe`; see `BUILD.md`. It must be built on Windows.
+- Build: `build_exe.bat` (`videoredactor.spec`, `installer/videoredactor.iss`; needs Inno Setup 6) builds `dist/videoredactor.exe` (channel windows-exe) and `dist/videoredactor-setup.exe`; see `docs/DEVELOPING.md`. It must be built on Windows.
 - Release: `.venv/Scripts/python -m redactor_common.release publish` (config in `pyproject.toml`; redactor_common `docs/update-framework.md`). It needs `docs/releases/v<build>.md` first (`python -m redactor_common.core.release_notes <tag> <published tags file> <out>` drafts it). `.github/workflows/release.yml` only adds the Linux tarball once the release is published.
 - Bump version: `.venv/Scripts/python bump_version.py`
 
 ## Domain notes
 - External tools, not bundled: ffmpeg (thumbnails, remux) and MKVToolNix (`mkvpropedit`, `mkvmerge`, `mkvextract`), found via override, bundled `tools/`, PATH, or their default install folder (MKVToolNix's installer doesn't add itself to PATH). The app prompts to install missing ones and must not block launch. Every call goes through `redactor_common.core.subprocess_utils.run_tool()` (no console window, `stdin=DEVNULL`, UTF-8 output, timeout).
-- `BUILD.md` and `FIRST_BUILD_TEST_PLAN.md` note the build was first written in a sandbox and had not been verified end-to-end at that point. Treat them as reviewed, not proven, and check the current state.
+- `docs/history/BUILD.md` and `docs/history/FIRST_BUILD_TEST_PLAN.md` note the build was first written in a sandbox and had not been verified end-to-end at that point. Treat them as reviewed, not proven, and check the current state.
 ## Family conventions (apply to every Redactor repo)
 1. **Sync first.** Other Claude sessions, sometimes on other machines, edit these repos concurrently. Before editing, and again right before every `git push`: `git fetch origin -q; git status --porcelain -b`. Confirm you match origin and the tree is clean. Fast-forward if behind; resolve if diverged.
 2. **Version bump at check-in.** Any commit that changes real code must, in the same check-in, run `.venv/Scripts/python bump_version.py` and add a matching `CHANGELOG.md` entry, before pushing, without being asked. This was missed twice on epubredactor (2026-09-14, 2026-09-17). `release.ps1` does not bump versions for you.

@@ -127,8 +127,10 @@ class LyricsPanel(QWidget):
         self._embed_blocked = lyrics_embed.unsupported_reason(str(video.path)) if text_mode else ""
         self.embed_box.setToolTip(
             f"Not for this file: {self._embed_blocked}" if self._embed_blocked else
-            "Adds a \"Lyrics\" subtitle track to the file right away (lossless, nothing re-encoded; the original goes "
-            "where Library safety sends replaced files). An earlier Lyrics track is replaced.")
+            "Adds a \"Lyrics\" subtitle track to the file right away (lossless, nothing re-encoded). An earlier Lyrics "
+            "track is replaced. The new file takes the original's name, and the original goes to the Recycle Bin or "
+            "the quarantine folder (Preferences > Conversion). If \"Delete the original after a verified conversion\" "
+            "is on in Preferences > Library safety, the original is DELETED for good instead.")
         if text_mode:
             self.save_lyrics_box.setChecked(True)
             for box in (self.save_srt_box, self.embed_box):

@@ -33,6 +33,7 @@ from PyQt6.QtWidgets import (
     QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 from redactor_common.core.preferences import PrefAction
+from redactor_common.gui.colors import MISSING_TEXT_COLOR
 from redactor_common.gui.conversion_policy_widget import ConversionPolicyWidget
 from redactor_common.gui.preferences_dialog import PreferencesDialog
 
@@ -101,6 +102,14 @@ def build_paths_page() -> QWidget:
     return page
 
 
+DELETE_AFTER_WARNING = (
+    "⚠ Do not turn this on unless you have a backup. After each verified conversion the program then deletes the "
+    "original, and each .srt file that goes into the new file. They do not go to the Recycle Bin, and you cannot get "
+    "them back. This is also true for Redact, for files that Open Folder converts without a question, and for Get "
+    "Lyrics when it embeds a subtitle track."
+)
+
+
 class SafetyPage(QWidget):
     """Library safety: the quarantine folder, delete-after-conversion, the recent-file guard and the verification
     tolerance (core/library_safety.py). Saved by save(), which the dialog calls on OK / Apply; Cancel drops the
@@ -111,11 +120,11 @@ class SafetyPage(QWidget):
         s = library_safety.get_safety_settings()
         layout = QVBoxLayout(self)
         intro = QLabel(
-            "Where a replaced original goes (quarantine folder, Recycle Bin), the undo log folder and the recent-file "
-            "guard are set on the Conversion page, the same in every Redactor app. On a network share or removable "
-            "drive the Recycle Bin is not available: without a quarantine folder the original is then kept beside the "
-            "result as <name>.redact-orig.<ext>. This page keeps the two extra safety choices: deleting instead, and "
-            "how exactly a converted file's length must match."
+            "The Conversion page sets where a replaced original goes (quarantine folder or Recycle Bin), the undo log "
+            "folder and which recent files are left alone. A network share or removable drive has no Recycle Bin: "
+            "without a quarantine folder, the original then stays beside the result as <name>.redact-orig.<ext>. "
+            "This page has two more choices: delete the original instead, and how exactly the length of a converted "
+            "file must match."
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -123,6 +132,10 @@ class SafetyPage(QWidget):
         # No dry-run option here: Redact's confirm and Media > Convert ask it per run, so a
         # stale saved setting can never decide. The stored value is kept as it is (nothing reads it).
         self._stored_dry_run = s.dry_run
+        self.delete_warning = QLabel(DELETE_AFTER_WARNING)
+        self.delete_warning.setWordWrap(True)
+        self.delete_warning.setStyleSheet(f"color: {MISSING_TEXT_COLOR}; font-weight: bold;")
+        form.addRow("", self.delete_warning)
         self.delete_after = QCheckBox("Delete the original after a verified conversion (instead of quarantining it; can't be undone)")
         self.delete_after.setChecked(s.delete_after_conversion)
         form.addRow("", self.delete_after)
@@ -290,7 +303,7 @@ class ConversionPage(QWidget):
         intro = QLabel(
             "The conversion rules, used by Media > Convert (Automatic mode), File > Import and Convert, the Open "
             "Folder offer and the Redact step 'Convert to MP4/MKV and ingest subtitles'. Only MP4 and MKV are "
-            "produced; sane codecs are copied, never re-encoded. A series episode is a file tagged TV, or an "
+            "produced; video and audio that they can hold are copied, not re-encoded. A series episode is a file tagged TV, or an "
             "untagged file whose name reads as an episode (S01E02). The Transcode page is something else: the "
             "H.264 settings of Media > Convert in its 'Re-encode to H.264' mode only."
         )

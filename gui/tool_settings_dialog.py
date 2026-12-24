@@ -27,7 +27,7 @@ from redactor_common.gui.owned_dialog import OwnedDialog
 # Display order and labels for the four executables this app shells
 # out to. Order matches how they're introduced elsewhere (ffmpeg tools
 # first, then MKVToolNix) for consistency with the startup warning
-# dialog and BUILD.md's own ordering.
+# dialog and docs/history/BUILD.md's own ordering.
 EXECUTABLE_ROWS = [
     ("ffmpeg", "ffmpeg"),
     ("ffprobe", "ffprobe"),

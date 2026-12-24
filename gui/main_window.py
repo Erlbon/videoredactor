@@ -54,7 +54,7 @@ from core.source_tags import ref_in, sources_summary
 from gui.source_apply import SourceStage, apply_sources, fetch_prepared_poster
 from core.redact_steps import (
     RedactEnv, VideoCtx, build_catalogue, dry_run_line, finalize_file, load_recipe, make_safe_run,
-    original_fate_text, pin_patterns, recipe_is_saved, save_recipe,
+    converted_original_text, original_fate_text, pin_patterns, recipe_is_saved, save_recipe,
 )
 from core import conversion_plan, conversion_run, history, library_safety
 from core import crash_log as app_crash_log
@@ -3286,13 +3286,14 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _rules_text() -> str:
-        """What the conversion rules do and where the original goes, for the confirm / offer dialogs."""
+        """What the conversion rules do and what a real run does with the original, for the confirm / offer dialogs
+        (also with "Dry run first" ticked: the user can untick it in the same dialog)."""
         safety = library_safety.get_safety_settings()
         return (
             "Legacy containers become MP4 or MKV by stream copy; only video no container can hold is re-encoded; "
             "series episodes over the bitrate limits are re-encoded (720p); .srt files beside a video are muxed in. "
             "Every result is verified before the original is replaced.\n\n"
-            + original_fate_text(safety, True).split(". ", 1)[-1]
+            + converted_original_text(safety, safety.keep_originals)
             + "\n\nLimits: Tools > Preferences > Conversion. Safety: Tools > Preferences > Library safety."
         )
 
@@ -3472,6 +3473,9 @@ class MainWindow(QMainWindow):
         if dry_run:
             summary = (f"DRY RUN of {len(paths)} file(s): nothing was changed. Each row says what a real run would do; "
                        "untick a file to leave it out.") + (" Cancelled before the end." if cancelled else "")
+            # "Convert the ticked files" starts the real run without another question: say here what it does.
+            summary += "\n\nIf you convert: " + converted_original_text(
+                safety, safety.keep_originals if keep is None else keep)
             rows = [
                 convert_preview.preview_row(p, outcomes[p], conv) if p in outcomes else convert_preview.PreviewRow(
                     p, convert_preview.ROUTE_SKIP, "", "", None, lines.get(p, "").split(": ", 1)[-1], False)
