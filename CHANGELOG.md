@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-24#01 -- clear warnings before a permanent delete, and user guides in plain English
+
+- **Preferences > Library safety shows a warning above "Delete the original after a verified conversion".** It says
+  that the program then deletes each original and its .srt files, and that you cannot get them back.
+- **The questions before a conversion say what happens to your files.** This is for Import and Convert, the Open Folder
+  offer and the dry-run table. With "Dry run first" on, they did not say that a real run deletes the originals.
+- **Redact, Convert and the Get Lyrics box use the same warning** when that setting is on. Redact also says when an
+  original stays where it is.
+- `videoredactor redact --help` warns that the convert step can delete originals, also with `--trash-dir`.
+- Some Redact texts named old menu items. They now name Rename / Export / Move and Media > Convert.
+- README.md and the About text are new, in short sentences, with a warning before each step that changes files. The
+  notes for developers are now in docs/DEVELOPING.md.
+- The program itself works as before.
+
 ## 2026-12-11#01 -- the erlbon logo in the About box
 
 - **The About box has a bottom row**: "made by erlbon" on the left and the erlbon logo in the right corner. Both open
@@ -9,7 +23,7 @@
 ## 2026-11-28#03 -- audio in conversions: surround keeps a surround bit rate, wavpack/TTA/MP1 are copied
 
 - **A surround audio track that has to become AAC now gets a surround bit rate**: the AAC setting is the stereo rate, and a 5.1 track gets it per pair of channels (160k becomes 480k, at most 640k). Mono and stereo tracks are unchanged. This holds for the H.264 mode, the HEVC fallback, the shrink's audio fallback and a single odd track.
-- **WavPack, TTA and MP1 audio are copied into an MKV** instead of being re-encoded to AAC (an MKV can hold them). That finishes card 7 of the 2026-11-28 review.
+- **WavPack, TTA and MP1 audio are copied into an MKV** instead of being re-encoded to AAC (an MKV can hold them).
 
 ## 2026-11-28#02 -- the code review of 2026-11-28: "keep the original" always wins, safer tags, joins and conversions, no frozen window
 
@@ -114,9 +128,7 @@ Security:
 
 - Moved to the family's newest shared code (from 2026-11-06-01), so this app is on the same pin as its siblings. What it brings: the update framework and release tool (manifest, channel, installer contract, release gate; the update check falls back to GitHub's API when a download fails), the family's shared key store, the notes review page as a shared page, on/off switches in the column-header menu, and the shared notes and folder-cover code reading folders whose names end in a dot. No other change to the app; all its tests pass on the new pin.
 
-## 2026-11-18#04 -- conversion: the homeserver3 gaps (decisions 9-18)
-
-The owner's answers on the conversion decision page of 2026-11-18, compared with his homeserver3 scripts.
+## 2026-11-18#04 -- conversion: several files at once, and a dry run table
 
 - **Several files at once.** Preferences > Conversion has "Remuxes at once" (default 4) and "Re-encodes at once"
   (default 2). The progress dialog names the files that are running, and Cancel stops them all.
@@ -129,7 +141,7 @@ The owner's answers on the conversion decision page of 2026-11-18, compared with
   from the table's own data: a remux that one of an MP4/MKV's streams needs shows up in the dry run only.
 - **The space saved.** The end report says "X GB -> Y GB, saved Z GB (N%)", and each file's line gives its
   sizes before and after. The Redact convert step reports the sizes too.
-- **When a shrink fails, the next try follows the fallback chain of his scripts.** First the GPU decode with the
+- **When a shrink fails, the next try follows a fallback chain.** First the GPU decode with the
   audio copied, then the GPU decode with the audio as AAC 192k, then the same two with the CPU decoding. The GPU
   steps are only used with "GPU decode" on. The encoder does not change. The report says which step worked.
 - **Lenient mode for damaged files**, a tick in Media > Convert, off by default. ffmpeg ignores decode errors and
@@ -148,16 +160,14 @@ The owner's answers on the conversion decision page of 2026-11-18, compared with
 - **x265 preset setting** (default medium). Both libx265 uses follow it: the legacy re-encode and the software
   shrink.
 - **Old video the app does not know**, in a legacy container (AVI, WMV, RM, FLV...), is now re-encoded with x265
-  CRF 23 and AAC 160k, as his script does. Before, it was skipped. An unknown codec inside an MP4 or MKV is still
+  CRF 23 and AAC 160k. Before, it was skipped. An unknown codec inside an MP4 or MKV is still
   left alone.
 - **Fix: subtitle streams without a codec name** (teletext or closed-caption placeholders) are no longer mapped
-  into the result, where ffmpeg aborted on them, and the verify step no longer counts them. This is his
-  conversion prompt's own rule.
+  into the result, where ffmpeg aborted on them, and the verify step no longer counts them.
 
 ## 2026-11-18#03 -- lookups follow the Content Type; Show adult content
 
-- **The Look Up menu shows only the lookups that fit the selected files' Content Type** (the owner's decisions
-  of 2026-11-18). The others are hidden, and their shortcuts do nothing, the way Get Lyrics already worked. The
+- **The Look Up menu shows only the lookups that fit the selected files' Content Type.** The others are hidden, and their shortcuts do nothing, the way Get Lyrics already worked. The
   same goes for the row right-click menu and Get Poster.
   - TMDB (Movie): Movie and Porn.
   - TMDB (TV Show) and TheTVDB: TV.
@@ -392,14 +402,14 @@ Owner request 2026-10-18: ThePornDB lookups of tagged files were poor for bulk i
 
 ## 2026-10-18#02 -- ThePornDB/StashDB lookups search with the file's own metadata
 
-- Changed: **the lookup's search box is filled from the title and release date already in the file's tags, not from the raw file name.** A file you have tagged (Title, Release Date, Studio, Cast) now searches for that title, with the date as the Year/ranking filter and the studio as before. The file name and folder name are only the fallback when the tags have no title. Ticking *Search with the folder name* by hand still overrides the title. The status line says where each piece came from (`title from metadata`, `date from metadata`). Bulk lookups on tagged files no longer start from clip3 or 23496_03_1080p.
+- Changed: **the lookup's search box is filled from the title and release date already in the file's tags, not from the raw file name.** A file you have tagged (Title, Release Date, Studio, Cast) now searches for that title, with the date as the Year/ranking filter and the studio as before. The file name and folder name are only the fallback when the tags have no title. Ticking *Search with the folder name* by hand still overrides the title. The status line says where each piece came from (`title from metadata`, `date from metadata`). Bulk lookups on tagged files no longer start from clip3.
 
 ## 2026-10-18#01 -- Resizable result boxes, every table header sorts, a smarter ThePornDB/StashDB search guess
 
 Three owner requests (2026-10-17) plus the Movie default.
 - **Resizable result boxes.** The ThePornDB/StashDB, TMDB, TheTVDB, IMDb (local) and episode picker dialogs put the results over the detail text in a vertical splitter with a visible handle (default 60/40); the dialog's size and the handle position are remembered per dialog in the settings ([dialog_layout]). The subtitle search dialog remembers its size. Columns stay draggable.
 - **Every table header sorts** (a rule, shared lint `lint_sortable_headers` runs in tests/test_sortable_tables.py). Now sortable: the ThePornDB/StashDB results, Embed Existing Poster Files, the Check Files results, the subtitle translation table (compare mode too), Set Track Language (rebuild-style sort because its rows hold combo boxes) and the main table (already did). Natural ordering (Episode 2 before Episode 10, ISO dates in order); a sort arrow shows. Rows are mapped to their records through the cell's Qt.UserRole instead of the row number: scene results, embed posters (Embed ticks), subtitle translation (edits and failures follow their cue), track language (each row object keeps its own choice).
-- **A smarter search guess for ThePornDB/StashDB** (core/scene_lookup.py guess_search): a leading date (2014-02-17, 2014.02.17, 14.02.17, 140217 when valid and 1990..today) or year (`2014 `, `(2014)`) is taken out of the title; the date ranks results (a result with that date goes first, marked "date matches"), the year goes into the Year box. The studio comes from the file's metadata, a known studio at the start of the file name (EvilAngel.14.02.17...), the folder or the grandparent folder (known studios = those of the loaded files + a short list of common ones); 'Studio - Title' folders split into both (generic file names like 23496_01_1080p.mp4 use the folder). XXX, NEW and trailing Scene N / Part N markers are dropped. New **Studio** box (empty = none, re-used by the next search): results from that studio sort first ("studio matches"); the studio goes into the query only as a second pass when the title alone found no file match and fewer than 5 results, or with the new **Try with Studio** button. The status line says what was guessed ("Searched for: "Strap Some Boyz 2" - studio from folder: Evil Angel - date from file name: 2014-02-17"). The hash search that runs first is unchanged.
+- **A smarter search guess for ThePornDB/StashDB** (core/scene_lookup.py guess_search): a leading date (2014-02-17, 2014.02.17, 14.02.17, 140217 when valid and 1990..today) or year (`2014 `, `(2014)`) is taken out of the title; the date ranks results (a result with that date goes first, marked "date matches"), the year goes into the Year box. The studio comes from the file's metadata, a known studio at the start of the file name (EvilAngel.14.02.17...), the folder or the grandparent folder (known studios = those of the loaded files + a short list of common ones); 'Studio - Title' folders split into both (generic file names use the folder). XXX, NEW and trailing Scene N / Part N markers are dropped. New **Studio** box (empty = none, re-used by the next search): results from that studio sort first ("studio matches"); the studio goes into the query only as a second pass when the title alone found no file match and fewer than 5 results, or with the new **Try with Studio** button. The status line says what was guessed ("Searched for: "Movie Title 2" - studio from folder: Studio Name - date from file name: 2014-02-17"). The hash search that runs first is unchanged.
 - **Kind box defaults to Movie** for ThePornDB (remembered per service once you pick another). A movie record with no performers of its own now shows the performers of the scenes inside it.
 - redactor_common pinned to 2026-10-18-02 (enable_sorting, enable_header_sort, NaturalTableWidgetItem, lint_sortable_headers, remembered_layout).
 
@@ -425,7 +435,7 @@ Raised twice by the owner: Check Files reported the note but the app could not s
 
 ## 2026-10-17#19 -- Wrong container: an .mp4 that is really an FLV is found and fixed losslessly
 
-Found on the owner's library: 23496_01_1080p.mp4 and 23496_02_1080p.mp4 (Strap Some Boyz 2) are FLV files with an .mp4 extension; players report file errors, the content is intact. Import & Convert, the conversion planner and Check Files all decided by extension only, so nothing noticed.
+Some files are FLV files with an .mp4 extension; players report file errors, the content is intact. Import & Convert, the conversion planner and Check Files all decided by extension only, so nothing noticed.
 - New: **container check** (core/container_check.py): what the file really is (ffprobe's format_name first, the first bytes of the file as the fallback and when ffprobe fails) against what its extension says. Covers .mp4 .m4v .mov .mkv .webm .avi that are really FLV, AVI, ASF, MPEG-TS, Ogg, MPEG-PS, MP4 or Matroska. Every ffprobe name list maps to the extensions it legitimately carries ("mov,mp4,m4a,3gp,3g2,mj2" covers .mp4 .m4v .mov .m4a .3gp...; "matroska,webm" covers .mkv .webm .mka), so a genuine file is never flagged; an unknown container gives no verdict.
 - New in **Check Files**: its own finding "Wrong container (.mp4 file is really FLV): fixable by a lossless remux" and its own status **WRONG CONTAINER** (orange like REPAIRABLE; damage still outranks it). The results dialog has a **Remux to Real Container** button; the confirmation lists every file and has **Dry run (report only)** ticked by default. The generic Repair does not touch these files.
 - New: **the fix** (core/container_remux.py), a lossless remux through the same verified path as every library conversion: written to a temp name beside the file (-fflags +genpts, -dn, -c copy, faststart), verified (the result really is MP4/Matroska, length within the Library safety tolerance, the same video/audio/subtitle tracks, a FULL decode with zero errors), then swapped in. The original is MOVED (never deleted) to "remuxed originals YYYY-MM-DD" (Library safety's quarantine folder when set, else a folder beside the file) and a UTF-8 TSV log row is written (timestamp, original, quarantined, new, sizes, result). Files modified in the last 10 minutes are skipped and reported; an existing target is never overwritten; a file that would need a re-encode is skipped, never re-encoded; Cancel kills ffmpeg; every failure is listed.
@@ -453,13 +463,13 @@ Found by the owner: applying the Porn content type and then running Repair silen
 
 ## 2026-10-17#16 -- ThePornDB / StashDB lookups use the folder name when the file name says nothing
 
-Found on the owner's real files: clips named clip1, clip2, clip3 sit in a folder that has the movie's name.
+Clips named clip1, clip2, clip3 sit in a folder that has the movie's name.
 - New: when the file name says nothing about the scene (only digits, clip/scene/part/pt/cd/disc/disk/video/vid/file/track/movie/film/sc with an optional number or letter, a letter plus up to three digits, or under four characters), the search box is filled with the cleaned name of the file's **immediate parent folder** instead, and the status line says so: "Searched for the folder name "X" because the file name "clip3" says nothing. Part: clip3." The box stays editable. A folder that is itself generic, a drive root, or a catch-all (Downloads, Videos, Movies, Porn, New folder and similar) is never used. A file name that does say something works exactly as before.
 - New: a checkbox **Search with the folder name** (only when a usable folder exists; ticked automatically for a generic file name, unticked otherwise): toggling it refills the box and searches again.
 - New: when the folder name is used and the results carry a scene number in the title ("Scene #03" for clip3), that scene is listed first and the others stay below it in their order; nothing is selected for you.
 - New: the file header of the lookup dialogs shows **Folder: X** (and "Searching for" the folder's name) for such a file.
 - The file hash search that runs first is unchanged. Nothing else is applied automatically: no collection field is set from the folder.
-- The word lists are module constants (core/scene_lookup.py: GENERIC_NAME_WORDS, CATCH_ALL_FOLDERS) with unit tests, plus dialog tests (clip3 in "Strap Some Boyz #02", a real name unchanged, the checkbox, catch-all folders skipped, the part-number order).
+- The word lists are module constants (core/scene_lookup.py: GENERIC_NAME_WORDS, CATCH_ALL_FOLDERS) with unit tests, plus dialog tests (clip3 in a movie folder, a real name unchanged, the checkbox, catch-all folders skipped, the part-number order).
 
 ## 2026-10-17#15 -- Drag the side-panel fields into the order you want
 
@@ -470,13 +480,13 @@ Shared part: redactor_common 2026-10-17#10 (core/field_order.py, gui/field_order
 
 ## 2026-10-17#14 -- Deep scan and Cut Out Damaged Parts (Check Files)
 
-Found on the owner's real downloads: MP4s whose media data holds blocks of exactly 256 KiB of zero bytes (torrent pieces that never arrived). The index is fine, so Check Files said REPAIRABLE and the lossless Repair then refused ("the repaired copy didn't pass the check"); the files can't be fetched again.
+Some MP4s have media data that holds blocks of exactly 256 KiB of zero bytes (torrent pieces that never arrived). The index is fine, so Check Files said REPAIRABLE and the lossless Repair then refused ("the repaired copy didn't pass the check"); the files can't be fetched again.
 - New: **Deep scan (reads the whole file)**, a checkbox in a small Check Files dialog before the check (default off, remembered). It reads the file once (8 MB chunks, one counted progress dialog with Cancel, fine over a network share), finds zero runs of 64 KiB or more inside the media data (MP4: the mdat box; free/skip padding and the index are never scanned; MKV and other containers: the clusters, reported as approximate), maps them with an ffprobe packet listing to damaged packets (zeros cover the packet, its first bytes are zero, or its NAL length walk fails) and to time spans: video up to the next keyframe (back to the previous one when a keyframe itself is damaged), cut to whole GOPs, union with the audio. Zero runs that lie in no packet are harmless and ignored.
 - New: a file with damage found gets status **DAMAGED** (red) and the finding "N zero-filled block(s) inside the video: about X s of video and Y s of audio are missing (first at mm:ss)"; the status tooltip lists up to 10 ranges. It is never offered the remux Repair or called REPAIRABLE (a remux can't bring the parts back).
 - New: the ordinary check always reads the first and last 8 MB of the media data for zero blocks (cheap) and says "run Deep scan" when it sees any.
 - New: **Cut Out Damaged Parts...** in the Check Files results, for files with damaged ranges: lossless (stream copy), every part cut at keyframes so all streams stay in sync, tags and poster kept, the new file verified (full decode must print nothing, A/V lengths within 0.3 s, length = original minus the cut within 0.5 s plus 0.1 s per join) before it replaces the original, which goes to the Recycle Bin (the undo). A confirmation first states exactly what is lost ("This removes N parts totalling ... of video and audio from the file; the rest is kept unchanged. The original goes to the Recycle Bin."), per-file totals for a batch; more than 25% of the duration lost is a strong warning with Cancel as the default. Progress dialog with Cancel (the original stays untouched), a report per file afterwards (removed ranges, new duration, verify result), a visible error for a failure.
 - The Recycle Bin swap is now one shared helper (file_check.swap_in) used by Repair and the cut.
-- Real file (owner's damaged MP4, 417 MB, 33 min): 8 zero runs at the 8 known offsets, 44.2 s removed in 5 parts, 2003.4 s -> 1959.6 s, decode messages 2119 -> 0.
+- Real file (a damaged MP4, 417 MB, 33 min): 8 zero runs at the 8 known offsets, 44.2 s removed in 5 parts, 2003.4 s -> 1959.6 s, decode messages 2119 -> 0.
 - Tests: tests/test_deep_scan.py (synthetic H.264+AAC files with moov at the start and at the end, zeroed blocks, audio-only, first keyframe, next to the index, free-atom padding, clean file, verification failure, cancel, changed file, the >25% warning, the real window offscreen, and the real sample when present).
 
 ## 2026-10-17#13 -- Save from the right-click menu

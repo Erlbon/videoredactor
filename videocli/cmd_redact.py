@@ -46,7 +46,10 @@ def add_redact_parser(sub) -> None:
         description="Run the Redact recipe on the video files. Each changed file is saved in place and its original goes to "
                     "the Recycle Bin (or --trash-dir). Guesses below the confidence threshold are listed, not applied. "
                     "-n/--dry-run saves nothing at all (only the steps that never write run; the rest are left out). "
-                    "--convert-dry-run is a real run in which only the convert step lists instead of converting.",
+                    "--convert-dry-run is a real run in which only the convert step lists instead of converting. "
+                    "WARNING: when the convert step is on and \"Delete the original after a verified conversion\" is on in the "
+                    "app's Preferences > Library safety, the convert step deletes each original and its .srt files for "
+                    "good, also with --trash-dir.",
     )
     parser.add_argument("paths", nargs="*", metavar="PATH", help="video files, folders or wildcards")
     parser.add_argument("-R", "--no-recurse", action="store_true", help="for a folder, look only at the files directly in it")

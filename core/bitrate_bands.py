@@ -173,7 +173,7 @@ def classify(inp: BitrateInput, bands: BandSettings = BandSettings(),
         return BandResult(
             Band.OVER, f"{shown} (over the limit)",
             join_tooltip(head, guide,
-                         f"Above the conversion limit: Convert to MP4/MKV (Rules) would re-encode it ({rule.reason}).",
+                         f"Above the conversion limit: Media > Convert (Automatic) would re-encode it ({rule.reason}).",
                          *notes))
     if missing:
         return unknown("No colour: " + " and ".join(missing) + " of this file " + ("is" if len(missing) == 1 else "are")

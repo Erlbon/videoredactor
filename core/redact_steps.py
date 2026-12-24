@@ -675,7 +675,7 @@ class PathTagsStep(PatternStep):
     trail_kind = "path"
     label = "Fill empty tags from the folder path"
     description = (
-        "Reads the folders the file sits in, under the library root chosen in Rename/Export by Pattern > "
+        "Reads the folders the file sits in, under the library root chosen in Rename / Export / Move > "
         "Move into folders, with a path pattern (the most recent saved one, else %show_title%/Season "
         "%season_number%/%title%) and fills fields that are EMPTY; existing values are never replaced. A "
         "path that matches every segment is applied; a partial match (a 'Specials' folder instead of "
@@ -692,7 +692,7 @@ class PathTagsStep(PatternStep):
     def execute(self, ctx: VideoCtx) -> StepResult:
         root = ctx.env.setting("rename", "library_root", "").strip()
         if not root:
-            return StepResult.nothing(note="folder path not read: no library root (choose one in Rename/Export by Pattern > Move into folders)")
+            return StepResult.nothing(note="folder path not read: no library root (choose one in Rename / Export / Move > Move into folders)")
         path = str(ctx.video.path)
         if not _is_under(path, root):
             return StepResult.nothing()
@@ -1239,7 +1239,7 @@ class SceneLookupStep(VideoStep):
     description = (
         "Asks ThePornDB and StashDB (the ones you have a key for, Tools > API Keys) whether they know THIS file, by "
         "its fingerprint (the OSHASH: only that hash leaves the computer, never the name; the MD5 only when "
-        "Preferences > Look Up allows it). A file match fills the fields that are still EMPTY (title, date, "
+        "Preferences > Adult Content allows it). A file match fills the fields that are still EMPTY (title, date, "
         "studio, performers, tags, description) as a SUGGESTION: it always goes to Needs review, whatever the "
         "confidence threshold is, and nothing is written until you have looked at it (Metadata > Look Up shows the "
         "same record with a per-field review). A title match is never used here. Off by default."
@@ -1660,11 +1660,11 @@ class RemuxStep(VideoStep):
     key = "remux_mkv_to_mp4"
     label = "Remux MKV to MP4 (lossless)"
     description = (
-        "Repackages an MKV as MP4 without re-encoding (as Media > Remux to MP4). Changes the container, so "
+        "Repackages an MKV as MP4 without re-encoding (as Media > Convert, Lossless remux to MP4). Changes the container, so "
         "it is off by default. The result is verified: if any video/audio/subtitle track or attachment "
         "would be lost, or it is shorter, nothing is changed. The app's tags are written onto the MP4. "
-        "Not run while 'Convert to MP4/MKV and ingest subtitles' is on in the same recipe: that step never "
-        "moves an MKV to MP4 (the two would fight), so turn one of them off."
+        "Not run while 'Convert to MP4/MKV and ingest subtitles' is on in the same recipe: that step "
+        "keeps an MKV as an MKV, so turn one of them off."
     )
     default_enabled = False
 
@@ -1740,8 +1740,8 @@ class RenameStep(PatternStep):
     key = "rename"
     label = "Rename by pattern"
     description = (
-        "Renames the finished file with a %field% pattern (empty: the one you last used in Rename/Export by "
-        "Pattern, with its zero-pad and ASCII choices), never overwriting anything; logged for File > Undo "
+        "Renames the finished file with a %field% pattern (empty: the one you last used in Rename / Export / "
+        "Move, with its zero-pad and ASCII choices), never overwriting anything; logged for File > Undo "
         "Last Rename. Sidecar files (poster, subtitles) are renamed with it. Always runs last, after the "
         "file is saved. A file whose pattern would leave a required field empty is left as it is. Off by "
         "default: tick it in Edit > Edit Redact Recipe to turn it on."
@@ -1756,7 +1756,7 @@ class RenameStep(PatternStep):
     def execute(self, ctx: VideoCtx) -> StepResult:
         pattern = self.effective_pattern(ctx)
         if not pattern:
-            return StepResult.nothing(note="not renamed: no rename pattern saved yet (use Rename/Export by Pattern once)")
+            return StepResult.nothing(note="not renamed: no rename pattern saved yet (use Rename / Export / Move once)")
         values = _pattern_values(ctx)
         missing = empty_required_tokens(pattern, values)
         if missing:
@@ -1791,8 +1791,8 @@ class MoveIntoFoldersStep(PatternStep):
     trail_kind = "move"
     label = "Move into folders under the library root"
     description = (
-        "Moves the finished file into a folder tree under the library root chosen in Rename/Export by "
-        "Pattern > Move into folders (the pattern may contain '/': e.g. %show_title%/Season "
+        "Moves the finished file into a folder tree under the library root chosen in Rename / Export / "
+        "Move > Move into folders (the pattern may contain '/': e.g. %show_title%/Season "
         "%season_number%/%title%, the default when none was used before). Missing folders are created, nothing is overwritten, and the move is "
         "logged for Undo Last Rename. Sidecar files move with the video. Off by default; needs a library root."
     )
@@ -1802,14 +1802,14 @@ class MoveIntoFoldersStep(PatternStep):
     options = (
         OptionSpec(
             "pattern", "Folder/file pattern (empty: the last one used)", "str", "", max_length=300,
-            tooltip=f"Empty: the pattern last used in Rename/Export by Pattern > Move into folders, else {DEFAULT_MOVE_PATTERN}",
+            tooltip=f"Empty: the pattern last used in Rename / Export / Move > Move into folders, else {DEFAULT_MOVE_PATTERN}",
         ),
     )
 
     def execute(self, ctx: VideoCtx) -> StepResult:
         root = ctx.env.setting("rename", "library_root", "").strip()
         if not root:
-            return StepResult.nothing(note="not moved: no library root (choose one in Rename/Export by Pattern > Move into folders)")
+            return StepResult.nothing(note="not moved: no library root (choose one in Rename / Export / Move > Move into folders)")
         pattern = self.effective_pattern(ctx)
         values = _pattern_values(ctx)
         missing = empty_required_tokens(pattern.replace("/", " ").replace("\\", " "), values)
@@ -1901,6 +1901,35 @@ def make_safe_run(
     )
 
 
+# What delete-after-conversion does (core/library_safety.py: SafeRun.convert and SafeRun.dispose). One text for every
+# question, so no dialog says less than another.
+DELETED_FOR_GOOD_TEXT = (
+    "WARNING: each converted original is DELETED for good, and so is each .srt file that goes into the new file. "
+    "They do not go to the Recycle Bin, and you cannot get them back "
+    "(\"Delete the original after a verified conversion\" is on in Preferences > Library safety)."
+)
+
+
+def _replaced_file_place(safety: "library_safety.SafetySettings") -> str:
+    """Where a file that a conversion replaced goes when it is not deleted (make_safe_run's choice, in words)."""
+    if safety.quarantine_beside:
+        return "a dated 'originals' folder beside the file (with an undo log)"
+    if safety.quarantine_root:
+        return f"the quarantine folder {safety.quarantine_root} (with an undo log)"
+    return "the Recycle Bin (on a network or removable drive it is kept beside the result instead)"
+
+
+def converted_original_text(safety: "library_safety.SafetySettings", keep: bool) -> str:
+    """What a REAL run of Media > Convert, Import and Convert or the Open Folder offer does with the originals.
+    `keep` is that run's "keep the original", which beats delete-after-conversion (SafeRun.keep_strict)."""
+    if keep:
+        return ("The originals stay where they are. An .srt file that goes into the new file is moved to "
+                f"{_replaced_file_place(safety)}.")
+    if safety.delete_after_conversion:
+        return DELETED_FOR_GOOD_TEXT
+    return f"After a verified conversion the original is moved to {_replaced_file_place(safety)}."
+
+
 def original_fate_text(
     safety: "library_safety.SafetySettings", convert_enabled: bool, dry_run: bool | None = None,
 ) -> str:
@@ -1914,12 +1943,11 @@ def original_fate_text(
     if safety.dry_run if dry_run is None else dry_run:
         return text + " Conversions run as a DRY RUN this time: listed, not done."
     if safety.delete_after_conversion:
-        return text + " A converted original is DELETED, not recycled (delete-after-conversion is on)."
-    if safety.quarantine_beside:
-        return text + " A converted original is moved to a dated 'originals' folder beside the file (with an undo log)."
-    if safety.quarantine_root:
-        return text + f" A converted original is moved to the quarantine folder {safety.quarantine_root}."
-    return text + " A converted original goes to the Recycle Bin too (on a network or removable drive it is kept beside the result instead)."
+        return text + "\n\n" + DELETED_FOR_GOOD_TEXT
+    if safety.keep_originals:
+        return text + (" A converted original stays where it is. If the new file needs the same name, the original is "
+                       f"moved to {_replaced_file_place(safety)}.")
+    return text + f" A converted original is moved to {_replaced_file_place(safety)}."
 
 
 class ConvertStep(VideoStep):
@@ -1930,13 +1958,14 @@ class ConvertStep(VideoStep):
         "MKV by stream copy (only video no container can hold is re-encoded); series episodes over the bitrate "
         "limits are re-encoded and scaled to 720p; external .srt files beside the video are muxed in (an MP4 "
         "becomes an MKV) and removed afterwards. Every result is verified before the swap and the original goes "
-        "to the Recycle Bin or the quarantine folder (or is deleted, if you turned that on). Disc images are "
-        "left alone. A file whose container does not match its extension (an .mp4 that is really an FLV) is converted "
+        "to the Recycle Bin or the quarantine folder. If 'Delete the original after a verified conversion' is on "
+        "in Preferences > Library safety, the original and the .srt files are deleted for good instead. Disc images "
+        "are left alone. A file whose container does not match its extension (an .mp4 that is really an FLV) is converted "
         "despite its name, by a lossless remux. An MKV stays an MKV (so 'Remux MKV to MP4' is not run while this step is on). All limits "
         "are in Preferences > Conversion. Every Redact run with this step on asks 'Dry run the conversion step' "
         "in its confirm question (ticked by default): the report then shows a 'DRY RUN: would ...' line per file "
         "and nothing is converted; untick it to convert for real. On the command line, redact --convert-dry-run "
-        "does the same. Media > Convert to MP4/MKV (rules) runs the same rules with its own per-run dry-run "
+        "does the same. Media > Convert in Automatic mode runs the same rules with its own per-run dry-run "
         "choice. Off by default."
     )
     position = "after_save"

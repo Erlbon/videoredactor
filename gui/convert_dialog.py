@@ -20,13 +20,14 @@ from core import convert_modes as cm
 from core import library_safety
 from core.conversion_plan import RunOptions
 from core.library_safety import SafetySettings
+from core.redact_steps import DELETED_FOR_GOOD_TEXT
 from redactor_common.gui.owned_dialog import OwnedDialog
 
 
 def originals_sentence(safety: SafetySettings) -> str:
     """Where the original goes when it is not kept, in one line (the Preferences > Conversion policy)."""
     if safety.delete_after_conversion:
-        return "The original is DELETED after a verified conversion (Preferences > Library safety)."
+        return DELETED_FOR_GOOD_TEXT
     if safety.originals == "recycle" and not safety.quarantine_root:
         return "The original goes to the Recycle Bin after a verified conversion."
     if safety.quarantine_root:

@@ -116,6 +116,36 @@ def test_a12_original_fate_text_follows_the_settings():
     assert "D:/q" in quarantine and "quarantine" in quarantine
 
 
+def test_every_text_about_delete_after_conversion_says_it_is_for_good():
+    from gui.convert_dialog import originals_sentence
+
+    s = ls.SafetySettings(dry_run=True, delete_after_conversion=True)
+    for text in (rs.original_fate_text(s, True, dry_run=False), rs.converted_original_text(s, False), originals_sentence(s)):
+        assert "DELETED for good" in text and ".srt" in text and "cannot get them back" in text
+
+
+def test_the_convert_questions_describe_a_real_run_also_when_dry_run_is_ticked(monkeypatch):
+    from gui import main_window as mw
+
+    s = ls.SafetySettings(dry_run=True, delete_after_conversion=True)
+    monkeypatch.setattr(mw.library_safety, "get_safety_settings", lambda *a: s)
+    assert "DELETED for good" in mw.MainWindow._rules_text()
+    s.originals = "keep"  # these flows then keep the original, whatever delete-after-conversion says
+    assert "stay where they are" in mw.MainWindow._rules_text() and "DELETED" not in mw.MainWindow._rules_text()
+    assert "stays where it is" in rs.original_fate_text(ls.SafetySettings(originals="keep"), True, dry_run=False)
+
+
+def test_the_delete_warning_stands_above_its_checkbox(monkeypatch):
+    from gui import video_preferences as vp
+
+    monkeypatch.setattr(vp.library_safety, "get_safety_settings", lambda *a: ls.SafetySettings())
+    page = vp.SafetyPage()
+    form = next(i.layout() for i in (page.layout().itemAt(n) for n in range(page.layout().count())) if i.layout())
+    widgets = [form.itemAt(n).widget() for n in range(form.count())]
+    assert "cannot get them back" in page.delete_warning.text()
+    assert widgets.index(page.delete_warning) < widgets.index(page.delete_after)
+
+
 def test_a6_dry_run_line_is_explicit():
     actions = [ls.Action("convert", "D:/v/a.avi", "D:/v/a.mkv", "legacy container .avi"), ls.Action("recycle", "D:/v/a.en.srt", "Recycle Bin", "ingested")]
     line = rs.dry_run_line(actions)
