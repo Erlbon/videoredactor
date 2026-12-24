@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24#02 -- "Keep the original" always wins
+
+- **If you chose to keep the originals, the program never deletes them.** Before, "Delete the original after a verified
+  conversion" was stronger in Redact and in Get Lyrics: they deleted the original and its .srt files. Now the choice
+  in Preferences > Conversion always wins.
+- If the new file needs the same name, the original moves to the quarantine folder, or to a folder with the date beside
+  the video.
+- If you did not choose to keep the originals, the delete setting works as before.
+
 ## 2026-12-24#01 -- clear warnings before a permanent delete, and user guides in plain English
 
 - **Preferences > Library safety shows a warning above "Delete the original after a verified conversion".** It says

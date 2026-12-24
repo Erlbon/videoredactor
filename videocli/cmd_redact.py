@@ -49,7 +49,7 @@ def add_redact_parser(sub) -> None:
                     "--convert-dry-run is a real run in which only the convert step lists instead of converting. "
                     "WARNING: when the convert step is on and \"Delete the original after a verified conversion\" is on in the "
                     "app's Preferences > Library safety, the convert step deletes each original and its .srt files for "
-                    "good, also with --trash-dir.",
+                    "good, also with --trash-dir. If Preferences > Conversion says to keep the original, nothing is deleted.",
     )
     parser.add_argument("paths", nargs="*", metavar="PATH", help="video files, folders or wildcards")
     parser.add_argument("-R", "--no-recurse", action="store_true", help="for a folder, look only at the files directly in it")

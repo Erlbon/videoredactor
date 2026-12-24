@@ -29,8 +29,10 @@ folder, the video stays where it is.
 > then deletes each original that it converts, and each `.srt` file that it puts in the new file. They do not go to
 > the Recycle Bin or to the quarantine folder, and you cannot get them back.
 
-That setting is in **Tools > Preferences > Library safety**. It is off until you turn it on. When it is on, these
-functions delete originals:
+That setting is in **Tools > Preferences > Library safety**. It is off until you turn it on. If you chose
+**Keep it where it is** in **Preferences > Conversion**, the program keeps the originals, also when this setting is on.
+
+When the setting is on and you did not choose to keep the originals, these functions delete them:
 
 - **Media > Convert**, unless you tick **Keep the original where it is** in the dialog.
 - **File > Import and Convert**, and the question that **Open Folder** asks.
@@ -146,7 +148,7 @@ tick **Accept a landscape cover when there is no poster**.
 
 > **Warning:** Read the text in the Get Lyrics box before you put lyrics in the video. The program makes a new video file,
 > and it says there where the original goes. If you turned on **Delete the original after a verified conversion**, the
-> original is deleted.
+> original is deleted, unless you chose to keep originals in **Preferences > Conversion**.
 
 ## Music videos
 
@@ -254,8 +256,11 @@ Set this in **Tools > Preferences > Conversion**, under **What happens to the or
 - **Quarantine folder**: the original moves there, into a folder with the date. A log lists each file.
 - **Keep it where it is**: the original stays. **Automatic** then skips a file if the new file needs the same name.
 
-**Delete the original after a verified conversion** in **Preferences > Library safety** is stronger than the first two. Read the
-warning at "What happens to your files" first.
+If the original must stay but the new file needs the same name, Redact moves the original to the quarantine folder. If you
+did not set that folder, the original goes to a folder with the date beside the video.
+
+**Delete the original after a verified conversion** in **Preferences > Library safety** is stronger than the first two, but
+**Keep it where it is** always wins over it. Read the warning at "What happens to your files" first.
 
 ## Redact
 
@@ -415,7 +420,7 @@ videoredactor set-language PATH... --audio eng [--subtitle nor] [--only-unlabell
 - Not all functions of the window have a command.
 - A command never overwrites another video file.
 - Only one command can delete a file for good: `redact`, with the conversion step on and **Delete the original after a
-  verified conversion** on.
+  verified conversion** on. It deletes nothing if you chose to keep originals.
 
 ### Options every command has
 
@@ -588,7 +593,7 @@ The exit code is 1 if a file is still `DAMAGED` or `REPAIRABLE`, does not open, 
 
 > **Warning:** Look at **Preferences > Library safety** before you use the `convert_library` step. If **Delete the original
 > after a verified conversion** is on, the step deletes each converted original and its `.srt` files. You cannot get them
-> back. This is also true with `--trash-dir`.
+> back. This is also true with `--trash-dir`. If you chose to keep originals, the step deletes nothing.
 
 Does the Redact steps on the videos, the same as **Edit > Redact**. It uses the list of steps that you saved in the window.
 

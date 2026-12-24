@@ -65,6 +65,35 @@ def test_card1_convert_with_mode_turns_delete_after_into_a_keep(tmp_path, monkey
     assert open(src, encoding="utf-8").read() == "orig" and (tmp_path / "a.mp4").is_file()
 
 
+def test_the_keep_policy_always_wins_over_delete_after_conversion(tmp_path):
+    from core import redact_steps as rs
+
+    s = ls.SafetySettings(delete_after_conversion=True, originals="keep")
+    assert s.delete_after_conversion and not s.deletes_originals
+    lib = tmp_path / "lib"
+    lib.mkdir()
+
+    def run_for(path):
+        run = rs.make_safe_run(lambda section, key, default="": default, s, dry_run=False, path=path)
+        run.probe = lambda p: GOOD
+        return run
+
+    src = _old(lib / "a.avi", "orig")
+    assert run_for(src).convert(src, str(lib / "a.mkv"), _writer, ls.KIND_REMUXED, "r")
+    assert open(src, encoding="utf-8").read() == "orig" and (lib / "a.mkv").is_file()
+
+    same = _old(lib / "Show.mp4", "orig")  # the result needs the original's own name: the original is moved, not deleted
+    assert run_for(same).convert(same, same, _writer, ls.KIND_RESIZED, "r")
+    assert open(same, encoding="utf-8").read() == "new"
+    srt = _old(lib / "a.srt", "words")
+    assert run_for(srt).dispose(srt, ls.KIND_REMUXED, "muxed in")
+    kept = {p.name: p.read_text(encoding="utf-8") for p in lib.rglob("*") if p.is_file() and p.parent != lib}
+    assert kept.get("Show.mp4") == "orig" and kept.get("a.srt") == "words"
+
+    text = rs.original_fate_text(s, True, dry_run=False)
+    assert "DELETED" not in text and "stays where it is" in text
+
+
 def test_card2_keep_refuses_a_result_with_the_originals_name(tmp_path):
     src = _old(tmp_path / "Show.mp4", "orig")
     run = _run(tmp_path, keep_originals=True, keep_strict=True)

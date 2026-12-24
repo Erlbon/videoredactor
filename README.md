@@ -58,7 +58,8 @@ their location in **Tools > External Tools**.
 > each original that it converts, and each `.srt` file that it puts in the new file. They do not go to the Recycle
 > Bin, and you cannot get them back.
 
-That setting is in **Tools > Preferences > Library safety**. It is off until you turn it on.
+That setting is in **Tools > Preferences > Library safety**. It is off until you turn it on. If you chose
+**Keep it where it is** in **Preferences > Conversion**, the program keeps the originals, also when this setting is on.
 
 To undo a Save after you close the program, turn on History first, in **Tools > Preferences > History**. History keeps
 the old text of each tag. It does not keep posters or video files.
