@@ -32,8 +32,8 @@ class TestSaveErrorMessages(unittest.TestCase):
             vf.dirty = True
             vf.save()
 
-        self.assertIn("260-character limit", vf.save_error)
-        self.assertIn("shorten the folder path", vf.save_error)
+        self.assertIn("260 characters", vf.save_error)
+        self.assertIn("shorter path", vf.save_error)
 
     def test_an_ordinary_oserror_still_falls_back_to_its_own_message(self):
         def _raise(*_args, **_kwargs):
